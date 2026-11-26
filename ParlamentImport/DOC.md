@@ -24,7 +24,7 @@ longer present in the sources.
 | Chamber of Deputies (`Psp`), e-mail | psp.cz profile page of the deputy (`PspPersonUrlTemplate`, HTML, windows-1250) | the deputy's own `mailto:` address (`li.mail`) in the "Kontaktní informace" block in any domain (assistants' e-mails in the same block are skipped), only for deputies whose open data e-mail is empty (all of the current term as of 2026-11) |
 | Senate (`Senat`) | senat.cz HTML pages (no machine-readable export exists) | senator list with district and political affiliation, chair and vice-chairs, senatorial clubs and their members |
 | Senate (`Senat`), e-mail | senat.cz profile page of the senator (`SenatPersonUrlTemplate`, HTML, UTF-8) | the `mailto:` address in the table row "E-mail" in any domain (assistants' e-mails in the "Kontakty" blocks are skipped) |
-| European Parliament (`Ep`) | EP Open Data API v2 (`/meps/show-current`, `/meps/{id}`, `/corporate-bodies/{id}`) | current Czech MEPs, date of birth, EP political group, national party |
+| European Parliament (`Ep`) | EP Open Data API v2 (`/meps/show-current`, `/meps/{id}`, `/corporate-bodies/{id}`) | current Czech MEPs, date of birth, EP political group, national party, official e-mail (`hasEmail` of the MEP detail) |
 
 All URLs are configured in `appsettings.json` (section `ParlamentImport`). Requests to the sources run one after
 another with a configured pause between them.
@@ -101,6 +101,7 @@ Logging is configured in `logger.serilog.json`.
   **before writing anything**, so a broken parser can never empty the dataset.
 - If more than `MaximumPspMissingEmails` deputies (`MaximumSenatMissingEmails` senators) end up without an e-mail (e.g. a changed profile page layout),
   the run stops before writing. A single missing e-mail is logged as a warning and stored as `null`.
+  MEPs have no such limit (owner decision 2026-11-26): an MEP whose detail has no plain `hasEmail` is stored with `null`.
 - Every Senate club page declares its member count; the parsed members must match it, otherwise the run stops.
 - Parsers fail on unexpected data (missing tables, unknown date formats, missing chair of the Senate) instead of
   writing partial records.

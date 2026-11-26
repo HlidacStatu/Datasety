@@ -4,7 +4,7 @@ namespace HlidacStatu.ParlamentImport.Ep;
 
 /// <summary>
 /// Downloads the current MEPs of one country from the European Parliament Open Data API v2,
-/// with their date of birth, EP political group and national party.
+/// with their date of birth, EP political group, national party and official e-mail.
 /// </summary>
 internal sealed class EpImporter(SourceClient client, ImportOptions options)
 {
@@ -71,6 +71,7 @@ internal sealed class EpImporter(SourceClient client, ImportOptions options)
                 ClubSourceId = detail.PoliticalGroupBodyId,
                 Party = party is null ? null : party.CzechAltLabel ?? party.Label,
                 SourceUrl = string.Format(CultureInfo.InvariantCulture, options.EpPersonUrlTemplate, mep.Identifier),
+                Email = detail.Email,
                 ImportedUtc = importedUtc,
             });
         }

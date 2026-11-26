@@ -1,13 +1,17 @@
 using System.Globalization;
 using System.Text.Json;
+using HlidacStatu.ParlamentImport.Import;
 
 namespace HlidacStatu.ParlamentImport.Ep;
 
 /// <summary>MEP from /meps/show-current: identifier, names and the code of the EP political group.</summary>
 internal sealed record EpCurrentMep(string Identifier, string GivenName, string FamilyName, string? PoliticalGroupCode);
 
-/// <summary>Detail of an MEP from /meps/{id}: date of birth and the current EP group and national party bodies.</summary>
-internal sealed record EpMepDetail(DateTime? BirthDate, string? PoliticalGroupBodyId, string? NationalPartyBodyId);
+/// <summary>
+/// Detail of an MEP from /meps/{id}: date of birth, the current EP group and national party bodies and the MEP's
+/// official e-mail (hasEmail).
+/// </summary>
+internal sealed record EpMepDetail(DateTime? BirthDate, string? PoliticalGroupBodyId, string? NationalPartyBodyId, string? Email);
 
 /// <summary>Corporate body from /corporate-bodies/{id}: short label and Czech names.</summary>
 internal sealed record EpCorporateBody(string Label, string? CzechAltLabel, string? CzechPrefLabel);
@@ -35,7 +39,10 @@ internal static class EpApiParser
             .ToList();
     }
 
-    /// <summary>Parses an MEP detail; memberships without an end date (or ending after <paramref name="today"/>) are current.</summary>
+    /// <summary>
+    /// Parses an MEP detail; memberships without an end date (or ending after <paramref name="today"/>) are current.
+    /// The e-mail is the plain address of the "hasEmail" mailto URI, null when missing or not plain.
+    /// </summary>
     public static EpMepDetail ParseDetail(string json, DateOnly today)
     {
         using var document = JsonDocument.Parse(json);
@@ -72,7 +79,8 @@ internal static class EpApiParser
                 : c.Organization)
             .FirstOrDefault();
 
-        return new EpMepDetail(birthDate, CurrentBody(EuPoliticalGroupClassification), CurrentBody(NationalPartyClassification));
+        return new EpMepDetail(birthDate, CurrentBody(EuPoliticalGroupClassification), CurrentBody(NationalPartyClassification),
+            MailtoAddress.Plain(OptionalString(person, "hasEmail")));
     }
 
     /// <summary>Parses a corporate body (EP political group or national party).</summary>

@@ -28,6 +28,28 @@ public sealed class EpApiParserTests
         Assert.Equal(new DateTime(1966, 3, 13), detail.BirthDate);
         Assert.Equal("7018", detail.PoliticalGroupBodyId);
         Assert.Equal("6793", detail.NationalPartyBodyId);
+        Assert.Equal("ludek.niedermayer@europarl.europa.eu", detail.Email);
+    }
+
+    [Theory]
+    [InlineData("""{"data":[{"identifier":"1"}]}""")]
+    [InlineData("""{"data":[{"identifier":"1","hasEmail":"https://example.test/contact"}]}""")]
+    [InlineData("""{"data":[{"identifier":"1","hasEmail":"mailto:Jan Novak <jan@example.test>"}]}""")]
+    public void ParseDetail_NoPlainEmail_IsNull(string json)
+    {
+        var detail = EpApiParser.ParseDetail(json, new DateOnly(2026, 11, 14));
+
+        Assert.Null(detail.Email);
+    }
+
+    [Fact]
+    public void ParseDetail_UpperCaseEmail_IsLowerCased()
+    {
+        const string json = """{"data":[{"identifier":"1","hasEmail":"mailto:Jan.Novak@Europarl.Europa.EU"}]}""";
+
+        var detail = EpApiParser.ParseDetail(json, new DateOnly(2026, 11, 14));
+
+        Assert.Equal("jan.novak@europarl.europa.eu", detail.Email);
     }
 
     [Fact]
@@ -63,7 +85,7 @@ public sealed class EpApiParserTests
     {
         var importer = new EpImporter(null!, TestData.Options);
         EpCurrentMep[] current = [new("124701", "Luděk", "Niedermayer", "PPE")];
-        var details = new Dictionary<string, EpMepDetail> { ["124701"] = new(new DateTime(1966, 3, 13), "7018", "6793") };
+        var details = new Dictionary<string, EpMepDetail> { ["124701"] = new(new DateTime(1966, 3, 13), "7018", "6793", "ludek.niedermayer@europarl.europa.eu") };
         var bodies = new Dictionary<string, EpCorporateBody>
         {
             ["7018"] = new("PPE", "poslanecký klub Evropské lidové strany", "poslanecký klub Evropské lidové strany"),
@@ -77,5 +99,6 @@ public sealed class EpApiParserTests
         Assert.Equal("poslanecký klub Evropské lidové strany", record.Club);
         Assert.Equal("TOP 09", record.Party);
         Assert.Equal("https://ep.test/meps/124701", record.SourceUrl);
+        Assert.Equal("ludek.niedermayer@europarl.europa.eu", record.Email);
     }
 }
