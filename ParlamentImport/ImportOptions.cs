@@ -95,6 +95,15 @@ public sealed record ImportOptions
 
     public required int MinimumEpMembers { get; init; }
 
+    /// <summary>Domain of the official deputies' e-mails; a profile address in another domain is ignored.</summary>
+    public required string PspEmailDomain { get; init; }
+
+    /// <summary>
+    /// Safety limit: more deputies without an e-mail fail the import (protects against a psp.cz layout change
+    /// silently wiping all addresses).
+    /// </summary>
+    public required int MaximumPspMissingEmails { get; init; }
+
     /// <summary>
     /// Reads and validates the section; throws <see cref="InvalidOperationException"/> naming every missing or invalid key.
     /// </summary>
@@ -161,6 +170,8 @@ public sealed record ImportOptions
             MinimumPspMembers = PositiveInt(nameof(MinimumPspMembers)),
             MinimumSenatMembers = PositiveInt(nameof(MinimumSenatMembers)),
             MinimumEpMembers = PositiveInt(nameof(MinimumEpMembers)),
+            PspEmailDomain = Text(nameof(PspEmailDomain)),
+            MaximumPspMissingEmails = PositiveInt(nameof(MaximumPspMissingEmails)),
         };
 
         if (errors.Count > 0)
