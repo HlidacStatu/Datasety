@@ -108,7 +108,6 @@ try
         stored = await writer.ExistsAsync(cancellationToken) ? await writer.LoadStoredAsync(cancellationToken) : [];
         var backupPath = await DatasetBackup.WriteAsync(stored, options.RecreateBackupDirectory, DateTime.UtcNow, cancellationToken);
         logger.Information("Backup of {StoredCount} stored records written to {Path} before re-registration", stored.Count, backupPath);
-        await writer.EnsureDatasetAsync(recreate: true, cancellationToken);
     }
     else
     {
@@ -117,10 +116,10 @@ try
         stored = await LoadStoredOrEmptyAsync(writer, run.DryRunPath is not null, cancellationToken);
     }
 
-    var previousNameIds = stored
-        .Where(s => !string.IsNullOrWhiteSpace(s.NameId))
-        .ToDictionary(s => s.Id, s => s.NameId!, StringComparer.Ordinal);
-    logger.Information("Dataset holds {StoredCount} records, {PreviousCount} with a NameId to reuse", stored.Count, previousNameIds.Count);
+    var backupRecords = run.NameIdsFromPath is null ? [] : await DatasetBackup.ReadAsync(run.NameIdsFromPath, cancellationToken);
+    var previousNameIds = DatasetBackup.MergeNameIds(stored, backupRecords);
+    logger.Information("Dataset holds {StoredCount} records, backup {BackupPath} holds {BackupCount}; {PreviousCount} NameIds to reuse",
+        stored.Count, run.NameIdsFromPath, backupRecords.Count, previousNameIds.Count);
 
     var members = await resolver.ResolveAsync([.. psp, .. senat, .. ep], previousNameIds, DateTime.Today, cancellationToken);
     var unmatched = members.Count(m => m.NameId is null);
@@ -135,6 +134,8 @@ try
     }
     else
     {
+        if (run.RecreateDataset)
+            await writer.EnsureDatasetAsync(recreate: true, cancellationToken);
         IReadOnlyCollection<string> staleCandidates = run.RecreateDataset ? [] : stored.Select(s => s.Id).ToList();
         var (written, deleted) = await writer.WriteSnapshotAsync(members, staleCandidates, cancellationToken);
         logger.Information("Dataset {DatasetId}: {Written} records written, {Deleted} deleted", ParliamentMember.DatasetId, written, deleted);

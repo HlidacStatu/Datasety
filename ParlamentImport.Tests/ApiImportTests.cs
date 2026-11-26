@@ -17,6 +17,12 @@ public sealed class RunArgumentsTests
     }
 
     [Fact]
+    public void Parse_NameIdsFrom_IsSet()
+    {
+        Assert.Equal("backup.json", RunArguments.Parse(["--apikey", "abc", "--name-ids-from", "backup.json"]).NameIdsFromPath);
+    }
+
+    [Fact]
     public void Parse_RecreateDataset_IsSet()
     {
         Assert.True(RunArguments.Parse(["--recreate-dataset", "--apikey", "abc"]).RecreateDataset);
@@ -29,6 +35,7 @@ public sealed class RunArgumentsTests
         new[] { "--apikey", "--dry-run", "x.json" },
         new[] { "--apikey", "abc", "--dry-run" },
         new[] { "--apikey", "abc", "--dry-run", "x.json", "--recreate-dataset" },
+        new[] { "--apikey", "abc", "--name-ids-from" },
     };
 
     [Theory]

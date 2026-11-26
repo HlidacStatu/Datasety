@@ -231,7 +231,10 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
         response ?? throw new InvalidOperationException(
             $"Hlídač státu API returned no data when trying to {operation}; check the API token (--apikey).");
 
-    /// <summary>True when the dataset is registered; a missing dataset (API error) is logged and gives false.</summary>
+    /// <summary>
+    /// True when the dataset is registered; a missing dataset (no content or HTTP 404) gives false, any other API
+    /// error is thrown, so a transient failure is never taken for "missing" (that would back up nothing and delete).
+    /// </summary>
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
         try
@@ -241,7 +244,7 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
                 await PingAsync(cancellationToken);
             return string.Equals(registration?.DatasetId, ParliamentMember.DatasetId, StringComparison.OrdinalIgnoreCase);
         }
-        catch (ApiException e)
+        catch (ApiException e) when (e.ErrorCode == (int)HttpStatusCode.NotFound)
         {
             Logger.Information("Dataset {DatasetId} not found ({ErrorCode}), it will be registered", ParliamentMember.DatasetId, e.ErrorCode);
             return false;
