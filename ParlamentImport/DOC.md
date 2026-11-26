@@ -20,7 +20,8 @@ longer present in the sources.
 
 | Chamber | Source | What is read |
 |---|---|---|
-| Chamber of Deputies (`Psp`) | psp.cz open data archive `poslanci.zip` (UNL tables, windows-1250) | current term, deputies, clubs, chair and vice-chairs, candidate list, date of birth |
+| Chamber of Deputies (`Psp`) | psp.cz open data archive `poslanci.zip` (UNL tables, windows-1250) | current term, deputies, clubs, chair and vice-chairs, candidate list, date of birth, e-mail (column `poslanec.email`) |
+| Chamber of Deputies (`Psp`), e-mail | psp.cz profile page of the deputy (`PspPersonUrlTemplate`, HTML, windows-1250) | the `mailto:` address in the "Kontaktní informace" block, only for deputies whose open data e-mail is empty (all of the current term as of 2026-11) |
 | Senate (`Senat`) | senat.cz HTML pages (no machine-readable export exists) | senator list with district and political affiliation, chair and vice-chairs, senatorial clubs and their members |
 | European Parliament (`Ep`) | EP Open Data API v2 (`/meps/show-current`, `/meps/{id}`, `/corporate-bodies/{id}`) | current Czech MEPs, date of birth, EP political group, national party |
 
@@ -47,7 +48,7 @@ ParlamentImport.exe --apikey <token> --recreate-dataset       # delete the datas
 |---|---|
 | `--apikey <token>` | **Required.** Hlídač státu API token (https://www.hlidacstatu.cz/api). The dataset is registered and written under the account of this token. |
 | `--dry-run <path>` | Downloads, parses and matches; the snapshot is saved as JSON (the dataset record format) to `<path>`. The dataset is only read (to reuse NameIds), never written. |
-| `--recreate-dataset` | Deletes the dataset and registers it again before writing (e.g. after a change of the record schema). Only the owner of the dataset may delete it. Cannot be combined with `--dry-run`. |
+| `--recreate-dataset` | Deletes the dataset and registers it again before writing (e.g. after a change of the record schema). Before the delete all stored records are read and saved as a JSON backup (dataset record format) to `RecreateBackupDirectory/parlament-slozeni-{yyyyMMdd-HHmmss}.json`; their NameIds are reused. A failed read stops the run before anything is deleted. Only the owner of the dataset may delete it. Cannot be combined with `--dry-run`. |
 | `--Section:Key=value` | Any configuration value can be overridden, e.g. `--ParlamentImport:RequestDelayMilliseconds=1000`. |
 
 Exit codes: `0` success, `1` the import failed or was cancelled (Ctrl+C), `2` invalid command line.
@@ -88,6 +89,9 @@ All keys are required; a missing or invalid value stops the run at startup with 
 | `PersonApiDelayMilliseconds` | pause between two person API calls |
 | `PspRolePrefixes`, `PspOrganizationPrefixes`, `SenatRolePrefixes`, `SenatOrganizationPrefixes`, `EpRolePrefixes`, `EpOrganizationPrefixes` | how a current mandate is recognised in the person's functions, see Matching |
 | `MinimumPspMembers`, `MinimumSenatMembers`, `MinimumEpMembers` | safety limits, see below |
+| `PspEmailDomain` | domain of the official deputies' e-mails (`psp.cz`); a profile address in another domain is ignored |
+| `MaximumPspMissingEmails` | safety limit: more deputies without an e-mail stop the run |
+| `RecreateBackupDirectory` | directory of the backup written by `--recreate-dataset`, relative to the working directory |
 
 Logging is configured in `logger.serilog.json`.
 
@@ -95,6 +99,8 @@ Logging is configured in `logger.serilog.json`.
 
 - If a source yields fewer members than its `Minimum*Members` limit (e.g. a changed HTML layout), the run stops
   **before writing anything**, so a broken parser can never empty the dataset.
+- If more than `MaximumPspMissingEmails` deputies end up without an e-mail (e.g. a changed profile page layout),
+  the run stops before writing. A single missing e-mail is logged as a warning and stored as `null`.
 - Every Senate club page declares its member count; the parsed members must match it, otherwise the run stops.
 - Parsers fail on unexpected data (missing tables, unknown date formats, missing chair of the Senate) instead of
   writing partial records.
@@ -103,8 +109,8 @@ Logging is configured in `logger.serilog.json`.
 
 Each record gets `nameId` of the matched person, or `null`:
 
-1. A member already stored in the dataset with a `nameId` keeps it; no API call is made. (After `--recreate-dataset`
-   everybody is matched again.)
+1. A member already stored in the dataset with a `nameId` keeps it; no API call is made. `--recreate-dataset` reads
+   the stored records before deleting the dataset, so their NameIds are kept too.
 2. Otherwise persons with the same name are searched (`api/v2/osoby/hledatFtx`, names compared without diacritics,
    case and hyphens). For each of them the detail (`api/v2/osoby/{nameId}`) is read and only people whose functions
    contain a mandate valid today are kept: role starting with a `*RolePrefixes` value and organization starting with

@@ -16,6 +16,7 @@ internal sealed record RunArguments(string ApiKey, string? DryRunPath, bool Recr
           --apikey <token>      Hlídač státu API token (required); the dataset is written under its account
           --dry-run <file.json> download, parse and match only; write the snapshot to the file, not to the dataset
           --recreate-dataset    delete the dataset (owner only) and register it again before writing
+                                (stored records are backed up to RecreateBackupDirectory, their NameIds reused)
         """;
 
     /// <summary>Parses the arguments; throws <see cref="ArgumentException"/> with a readable message when they are invalid.</summary>

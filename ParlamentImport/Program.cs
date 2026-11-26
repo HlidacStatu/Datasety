@@ -102,9 +102,21 @@ try
     EnsureMinimum(ParliamentChamber.Senat, senat.Count, options.MinimumSenatMembers);
     EnsureMinimum(ParliamentChamber.Ep, ep.Count, options.MinimumEpMembers);
 
-    if (run.DryRunPath is null)
-        await writer.EnsureDatasetAsync(run.RecreateDataset, cancellationToken);
-    var stored = run.RecreateDataset ? [] : await LoadStoredOrEmptyAsync(writer, run.DryRunPath is not null, cancellationToken);
+    IReadOnlyList<ParliamentMember> stored;
+    if (run.RecreateDataset)
+    {
+        stored = await writer.ExistsAsync(cancellationToken) ? await writer.LoadStoredAsync(cancellationToken) : [];
+        var backupPath = await DatasetBackup.WriteAsync(stored, options.RecreateBackupDirectory, DateTime.UtcNow, cancellationToken);
+        logger.Information("Backup of {StoredCount} stored records written to {Path} before re-registration", stored.Count, backupPath);
+        await writer.EnsureDatasetAsync(recreate: true, cancellationToken);
+    }
+    else
+    {
+        if (run.DryRunPath is null)
+            await writer.EnsureDatasetAsync(recreate: false, cancellationToken);
+        stored = await LoadStoredOrEmptyAsync(writer, run.DryRunPath is not null, cancellationToken);
+    }
+
     var previousNameIds = stored
         .Where(s => !string.IsNullOrWhiteSpace(s.NameId))
         .ToDictionary(s => s.Id, s => s.NameId!, StringComparer.Ordinal);
@@ -123,7 +135,8 @@ try
     }
     else
     {
-        var (written, deleted) = await writer.WriteSnapshotAsync(members, stored.Select(s => s.Id).ToList(), cancellationToken);
+        IReadOnlyCollection<string> staleCandidates = run.RecreateDataset ? [] : stored.Select(s => s.Id).ToList();
+        var (written, deleted) = await writer.WriteSnapshotAsync(members, staleCandidates, cancellationToken);
         logger.Information("Dataset {DatasetId}: {Written} records written, {Deleted} deleted", ParliamentMember.DatasetId, written, deleted);
     }
 

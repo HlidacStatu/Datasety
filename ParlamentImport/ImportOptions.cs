@@ -104,6 +104,9 @@ public sealed record ImportOptions
     /// </summary>
     public required int MaximumPspMissingEmails { get; init; }
 
+    /// <summary>Directory (relative to the working directory) of the JSON backup written by --recreate-dataset.</summary>
+    public required string RecreateBackupDirectory { get; init; }
+
     /// <summary>
     /// Reads and validates the section; throws <see cref="InvalidOperationException"/> naming every missing or invalid key.
     /// </summary>
@@ -172,6 +175,7 @@ public sealed record ImportOptions
             MinimumEpMembers = PositiveInt(nameof(MinimumEpMembers)),
             PspEmailDomain = Text(nameof(PspEmailDomain)),
             MaximumPspMissingEmails = PositiveInt(nameof(MaximumPspMissingEmails)),
+            RecreateBackupDirectory = Text(nameof(RecreateBackupDirectory)),
         };
 
         if (errors.Count > 0)

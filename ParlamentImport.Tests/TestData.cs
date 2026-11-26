@@ -37,6 +37,7 @@ internal static class TestData
         MinimumEpMembers = 1,
         PspEmailDomain = "psp.cz",
         MaximumPspMissingEmails = 1,
+        RecreateBackupDirectory = "backup",
     };
 
     public static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));

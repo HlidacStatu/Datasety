@@ -201,7 +201,8 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
         response ?? throw new InvalidOperationException(
             $"Hlídač státu API returned no data when trying to {operation}; check the API token (--apikey).");
 
-    private async Task<bool> ExistsAsync(CancellationToken cancellationToken)
+    /// <summary>True when the dataset is registered; a missing dataset (API error) is logged and gives false.</summary>
+    public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
         try
         {
