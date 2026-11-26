@@ -93,6 +93,13 @@ public sealed record ParliamentMember
     [JsonProperty("sourceUrl")]
     public required string SourceUrl { get; init; }
 
+    /// <summary>
+    /// Official e-mail published by the source (psp.cz open data, otherwise the psp.cz profile page); deputies only,
+    /// null when unknown.
+    /// </summary>
+    [JsonProperty("email")]
+    public string? Email { get; init; }
+
     /// <summary>UTC time of the import run that wrote the record.</summary>
     [JsonProperty("importedUtc")]
     public required DateTime ImportedUtc { get; init; }

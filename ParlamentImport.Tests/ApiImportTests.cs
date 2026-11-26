@@ -222,10 +222,19 @@ public sealed class DatasetApiWriterTests
         Assert.Contains("id", properties);
         Assert.Contains("clubLabel", properties);
         Assert.Contains("importedUtc", properties);
+        Assert.Contains("email", properties);
         Assert.Null(schema["required"]);
         Assert.Equal(ParliamentMember.DatasetId, registration.DatasetId);
         Assert.False(registration.AllowWriteAccess);
         Assert.NotNull(registration.OrderList);
         Assert.Equal("DbCreated", registration.OrderList[0, 1]);
+    }
+
+    [Fact]
+    public void CreateRegistration_DetailTemplateShowsEmail()
+    {
+        var registration = DatasetApiWriter.CreateRegistration();
+
+        Assert.Contains("item.email", registration.DetailTemplate.Body, StringComparison.Ordinal);
     }
 }

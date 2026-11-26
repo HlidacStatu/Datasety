@@ -22,6 +22,9 @@ internal sealed class PspOpenDataParser(ImportOptions options, ClubLabeler clubL
     /// <summary>typ_funkce.typ_funkce_obecny of a vice-chair.</summary>
     private const int GeneralFunctionViceChair = 2;
 
+    /// <summary>Column of poslanec.email in poslanec.unl (id_poslanec, id_osoba, id_kraj, id_kandidatka, id_obdobi, web, ulice, obec, psc, email, ...).</summary>
+    private const int DeputyEmailColumn = 9;
+
     private const string PlacementInOrgan = "0";
     private const string PlacementInFunction = "1";
 
@@ -101,6 +104,13 @@ internal sealed class PspOpenDataParser(ImportOptions options, ClubLabeler clubL
             .GroupBy(r => UnlReader.ParseInt(r[1], "poslanec.id_osoba"))
             .ToDictionary(g => g.Key, g => UnlReader.ParseInt(g.Last()[3], "poslanec.id_kandidatka"));
 
+        var emailByPerson = deputyRows
+            .Where(r => r[4] is not null && UnlReader.ParseInt(r[4], "poslanec.id_obdobi") == term.Id)
+            .GroupBy(r => UnlReader.ParseInt(r[1], "poslanec.id_osoba"))
+            .Select(g => (PersonId: g.Key, Email: g.Last().ElementAtOrDefault(DeputyEmailColumn)?.Trim()))
+            .Where(e => !string.IsNullOrEmpty(e.Email))
+            .ToDictionary(e => e.PersonId, e => e.Email!.ToLower(CultureInfo.InvariantCulture));
+
         var memberIds = placements
             .Where(p => p.Kind == PlacementInOrgan && p.OfId == term.Id)
             .Select(p => p.PersonId)
@@ -148,6 +158,7 @@ internal sealed class PspOpenDataParser(ImportOptions options, ClubLabeler clubL
                 Function = function?.Name.ToLower(CultureInfo.GetCultureInfo("cs-CZ")),
                 FunctionOrder = function is null ? null : generalFunctionByType[function.TypeId],
                 SourceUrl = string.Format(CultureInfo.InvariantCulture, options.PspPersonUrlTemplate, personId),
+                Email = emailByPerson.GetValueOrDefault(personId),
                 ImportedUtc = importedUtc,
             });
         }

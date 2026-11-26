@@ -52,7 +52,7 @@ public sealed class PspOpenDataParserTests
         """;
 
     private const string Deputies = """
-        2001|6105|584|1104|174||||||||||1|
+        2001|6105|584|1104|174|||||novakp@psp.cz|||||1|
         2002|6487|584|1104|174||||||||||1|
         """;
 
@@ -85,6 +85,15 @@ public sealed class PspOpenDataParserTests
         Assert.Equal(new DateTime(1972, 7, 4), okamura.BirthDate);
         Assert.Equal("https://psp.test/detail?id=6105", okamura.SourceUrl);
         Assert.Equal(ParliamentChamber.Psp, okamura.Chamber);
+    }
+
+    [Fact]
+    public void Parse_DeputyEmailInOpenData_IsStored()
+    {
+        var members = Parse();
+
+        Assert.Equal("novakp@psp.cz", members.Single(m => m.Id == "psp-6105").Email);
+        Assert.Null(members.Single(m => m.Id == "psp-6487").Email);
     }
 
     [Fact]
