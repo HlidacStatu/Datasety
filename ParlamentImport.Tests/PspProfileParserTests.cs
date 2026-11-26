@@ -47,6 +47,17 @@ public sealed class PspProfileParserTests
         Assert.Null(PspProfileParser.ParseEmail(html));
     }
 
+    [Theory]
+    [InlineData("mailto:x@y%22%3E%3Cscript%3E")]
+    [InlineData("mailto:a@b.cz;c@d.cz")]
+    [InlineData("mailto:not-an-address")]
+    public void ParseEmail_InvalidAddress_ReturnsNull(string href)
+    {
+        var html = ContactBlock($"<li class=\"mail\"><a href=\"{href}\">x</a></li>");
+
+        Assert.Null(PspProfileParser.ParseEmail(html));
+    }
+
     [Fact]
     public void ParseEmail_UpperCaseAndQuery_Normalized()
     {

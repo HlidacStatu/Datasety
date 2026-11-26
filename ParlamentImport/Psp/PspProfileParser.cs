@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Mail;
 using HtmlAgilityPack;
 
 namespace HlidacStatu.ParlamentImport.Psp;
@@ -10,6 +11,9 @@ namespace HlidacStatu.ParlamentImport.Psp;
 internal static class PspProfileParser
 {
     private const string MailtoPrefix = "mailto:";
+
+    /// <summary>Characters that never belong to a plain address and would break HTML or the "; " joined list.</summary>
+    private static readonly char[] ForbiddenAddressChars = ['"', '<', '>', ';', ',', ' ', '(', ')', '`'];
 
     /// <summary>
     /// The deputy's own mail item (<c>li.mail</c>) of the contact block; assistants listed in the same block
@@ -35,8 +39,14 @@ internal static class PspProfileParser
 
         return links
             .Select(link => AddressOf(link.GetAttributeValue("href", string.Empty)))
-            .FirstOrDefault(address => address.Contains('@', StringComparison.Ordinal));
+            .FirstOrDefault(IsPlainAddress);
     }
+
+    /// <summary>A single plain address (no display name, no list, no markup characters).</summary>
+    private static bool IsPlainAddress(string address) =>
+        address.IndexOfAny(ForbiddenAddressChars) < 0
+        && MailAddress.TryCreate(address, out var parsed)
+        && string.Equals(parsed.Address, address, StringComparison.Ordinal);
 
     private static string AddressOf(string href)
     {

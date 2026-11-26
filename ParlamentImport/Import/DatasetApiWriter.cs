@@ -87,7 +87,7 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
         <tr><td>Komora</td><td>{{ item.chamber }}</td></tr>
         <tr><td>Klub / frakce</td><td>{{ item.club }}</td></tr>
         <tr><td>Strana</td><td>{{ item.party }}</td></tr>
-        <tr><td>E-mail</td><td>{{ if item.email }}<a href="mailto:{{ item.email }}">{{ item.email }}</a>{{ end }}</td></tr>
+        <tr><td>E-mail</td><td>{{ if item.email }}<a href="mailto:{{ item.email | html.escape }}">{{ item.email | html.escape }}</a>{{ end }}</td></tr>
         <tr><td>Volební obvod</td><td>{{ if item.districtNumber }}{{ item.districtNumber }} – {{ item.districtName }}{{ end }}</td></tr>
         <tr><td>Funkce</td><td>{{ item.function }}</td></tr>
         <tr><td>Zdroj</td><td><a href="{{ item.sourceUrl }}" target="_blank">{{ item.sourceUrl }}</a></td></tr>

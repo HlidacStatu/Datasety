@@ -242,6 +242,6 @@ public sealed class DatasetApiWriterTests
     {
         var registration = DatasetApiWriter.CreateRegistration();
 
-        Assert.Contains("item.email", registration.DetailTemplate.Body, StringComparison.Ordinal);
+        Assert.Contains("item.email | html.escape", registration.DetailTemplate.Body, StringComparison.Ordinal);
     }
 }
