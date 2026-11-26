@@ -32,6 +32,7 @@ public sealed class ClubLabelerAndOptionsTests
         Assert.Contains("ParlamentImport:PspOpenDataZipUrl", error.Message, StringComparison.Ordinal);
         Assert.Contains("ParlamentImport:MinimumEpMembers", error.Message, StringComparison.Ordinal);
         Assert.Contains("ParlamentImport:MaximumPspMissingEmails", error.Message, StringComparison.Ordinal);
+        Assert.Contains("ParlamentImport:MaximumSenatMissingEmails", error.Message, StringComparison.Ordinal);
         Assert.Contains("ParlamentImport:RecreateBackupDirectory", error.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("ParlamentImport:EpCountryCode", error.Message, StringComparison.Ordinal);
     }

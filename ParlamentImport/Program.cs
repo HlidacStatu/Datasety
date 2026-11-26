@@ -93,8 +93,9 @@ try
     IReadOnlyList<ParliamentMember> psp;
     using (var zipStream = new MemoryStream(pspZip))
         psp = new PspOpenDataParser(options, clubLabeler).Parse(zipStream, importedUtc);
-    psp = await new PspEmailEnricher(sourceClient, options).EnrichAsync(psp, cancellationToken);
+    psp = await ProfileEmailEnricher.ForPsp(sourceClient, options).EnrichAsync(psp, cancellationToken);
     var senat = await new SenatImporter(sourceClient, options, clubLabeler).ImportAsync(importedUtc, cancellationToken);
+    senat = await ProfileEmailEnricher.ForSenat(sourceClient, options).EnrichAsync(senat, cancellationToken);
     var ep = await new EpImporter(sourceClient, options).ImportAsync(importedUtc, cancellationToken);
 
     logger.Information("Sources parsed: {PspCount} deputies, {SenatCount} senators, {EpCount} MEPs", psp.Count, senat.Count, ep.Count);

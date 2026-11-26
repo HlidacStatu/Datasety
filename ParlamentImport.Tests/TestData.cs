@@ -36,6 +36,7 @@ internal static class TestData
         MinimumSenatMembers = 1,
         MinimumEpMembers = 1,
         MaximumPspMissingEmails = 1,
+        MaximumSenatMissingEmails = 1,
         RecreateBackupDirectory = "backup",
     };
 

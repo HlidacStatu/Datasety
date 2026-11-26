@@ -1,9 +1,11 @@
 using System.Net;
+using System.Text;
+using HlidacStatu.ParlamentImport.Import;
 using HlidacStatu.ParlamentImport.Psp;
 
 namespace HlidacStatu.ParlamentImport.Tests;
 
-public sealed class PspEmailEnricherTests
+public sealed class ProfileEmailEnricherTests
 {
     /// <summary>Serves fixed responses per URL; an unknown URL answers 404. Counts the requests.</summary>
     private sealed class StubHandler : HttpMessageHandler
@@ -36,10 +38,23 @@ public sealed class PspEmailEnricherTests
 
     private static byte[] Profile(string fixture) => UnlReader.SourceEncoding.GetBytes(TestData.Fixture(fixture));
 
-    private static (PspEmailEnricher Enricher, StubHandler Handler) Create()
+    private static (ProfileEmailEnricher Enricher, StubHandler Handler) Create()
     {
         var handler = new StubHandler();
-        return (new PspEmailEnricher(new SourceClient(new HttpClient(handler), TestData.Options), TestData.Options), handler);
+        return (ProfileEmailEnricher.ForPsp(new SourceClient(new HttpClient(handler), TestData.Options), TestData.Options), handler);
+    }
+
+    [Fact]
+    public async Task EnrichAsync_Senator_ReadFromUtf8Profile()
+    {
+        var handler = new StubHandler();
+        var enricher = ProfileEmailEnricher.ForSenat(new SourceClient(new HttpClient(handler), TestData.Options), TestData.Options);
+        var senator = Deputy(480, null) with { Id = "senat-480", Chamber = ParliamentChamber.Senat };
+        handler.Responses["https://psp.test/detail?id=480"] = (HttpStatusCode.OK, Encoding.UTF8.GetBytes(TestData.Fixture("senat-profile-480.html")));
+
+        var result = await enricher.EnrichAsync([senator], CancellationToken.None);
+
+        Assert.Equal("baliks@senat.cz", Assert.Single(result).Email);
     }
 
     [Fact]

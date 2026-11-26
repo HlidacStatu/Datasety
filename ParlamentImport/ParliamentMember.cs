@@ -94,8 +94,8 @@ public sealed record ParliamentMember
     public required string SourceUrl { get; init; }
 
     /// <summary>
-    /// Official e-mail published by the source (psp.cz open data, otherwise the psp.cz profile page); deputies only,
-    /// null when unknown.
+    /// E-mail the member publishes on the source web (deputies: psp.cz open data, otherwise the psp.cz profile page;
+    /// senators: senat.cz profile page), in any domain; null when unknown and for MEPs.
     /// </summary>
     [JsonProperty("email")]
     public string? Email { get; init; }

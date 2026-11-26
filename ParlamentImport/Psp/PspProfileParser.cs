@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Net.Mail;
+using HlidacStatu.ParlamentImport.Import;
 using HtmlAgilityPack;
 
 namespace HlidacStatu.ParlamentImport.Psp;
@@ -10,11 +9,6 @@ namespace HlidacStatu.ParlamentImport.Psp;
 /// </summary>
 internal static class PspProfileParser
 {
-    private const string MailtoPrefix = "mailto:";
-
-    /// <summary>Characters that never belong to a plain address and would break HTML or the "; " joined list.</summary>
-    private static readonly char[] ForbiddenAddressChars = ['"', '<', '>', ';', ',', ' ', '(', ')', '`'];
-
     /// <summary>
     /// The deputy's own mail item (<c>li.mail</c>) of the contact block; assistants listed in the same block
     /// (<c>ul.assistants</c>) have plain mailto links and are skipped.
@@ -33,27 +27,6 @@ internal static class PspProfileParser
 
         var document = new HtmlDocument();
         document.LoadHtml(html);
-        var links = document.DocumentNode.SelectNodes(ContactLinksXPath);
-        if (links is null)
-            return null;
-
-        return links
-            .Select(link => AddressOf(link.GetAttributeValue("href", string.Empty)))
-            .FirstOrDefault(IsPlainAddress);
-    }
-
-    /// <summary>A single plain address (no display name, no list, no markup characters).</summary>
-    private static bool IsPlainAddress(string address) =>
-        address.IndexOfAny(ForbiddenAddressChars) < 0
-        && MailAddress.TryCreate(address, out var parsed)
-        && string.Equals(parsed.Address, address, StringComparison.Ordinal);
-
-    private static string AddressOf(string href)
-    {
-        var address = HtmlEntity.DeEntitize(href)[MailtoPrefix.Length..];
-        var query = address.IndexOf('?', StringComparison.Ordinal);
-        if (query >= 0)
-            address = address[..query];
-        return Uri.UnescapeDataString(address).Trim().ToLower(CultureInfo.InvariantCulture);
+        return MailtoAddress.FirstPlain(document.DocumentNode.SelectNodes(ContactLinksXPath));
     }
 }

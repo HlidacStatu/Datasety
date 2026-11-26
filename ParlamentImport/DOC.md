@@ -23,6 +23,7 @@ longer present in the sources.
 | Chamber of Deputies (`Psp`) | psp.cz open data archive `poslanci.zip` (UNL tables, windows-1250) | current term, deputies, clubs, chair and vice-chairs, candidate list, date of birth, e-mail (column `poslanec.email`) |
 | Chamber of Deputies (`Psp`), e-mail | psp.cz profile page of the deputy (`PspPersonUrlTemplate`, HTML, windows-1250) | the deputy's own `mailto:` address (`li.mail`) in the "Kontaktní informace" block in any domain (assistants' e-mails in the same block are skipped), only for deputies whose open data e-mail is empty (all of the current term as of 2026-11) |
 | Senate (`Senat`) | senat.cz HTML pages (no machine-readable export exists) | senator list with district and political affiliation, chair and vice-chairs, senatorial clubs and their members |
+| Senate (`Senat`), e-mail | senat.cz profile page of the senator (`SenatPersonUrlTemplate`, HTML, UTF-8) | the `mailto:` address in the table row "E-mail" in any domain (assistants' e-mails in the "Kontakty" blocks are skipped) |
 | European Parliament (`Ep`) | EP Open Data API v2 (`/meps/show-current`, `/meps/{id}`, `/corporate-bodies/{id}`) | current Czech MEPs, date of birth, EP political group, national party |
 
 All URLs are configured in `appsettings.json` (section `ParlamentImport`). Requests to the sources run one after
@@ -89,7 +90,7 @@ All keys are required; a missing or invalid value stops the run at startup with 
 | `PersonApiDelayMilliseconds` | pause between two person API calls |
 | `PspRolePrefixes`, `PspOrganizationPrefixes`, `SenatRolePrefixes`, `SenatOrganizationPrefixes`, `EpRolePrefixes`, `EpOrganizationPrefixes` | how a current mandate is recognised in the person's functions, see Matching |
 | `MinimumPspMembers`, `MinimumSenatMembers`, `MinimumEpMembers` | safety limits, see below |
-| `MaximumPspMissingEmails` | safety limit: more deputies without an e-mail stop the run |
+| `MaximumPspMissingEmails`, `MaximumSenatMissingEmails` | safety limits: more deputies / senators without an e-mail stop the run |
 | `RecreateBackupDirectory` | directory of the backup written by `--recreate-dataset`, relative to the working directory |
 
 Logging is configured in `logger.serilog.json`.
@@ -98,7 +99,7 @@ Logging is configured in `logger.serilog.json`.
 
 - If a source yields fewer members than its `Minimum*Members` limit (e.g. a changed HTML layout), the run stops
   **before writing anything**, so a broken parser can never empty the dataset.
-- If more than `MaximumPspMissingEmails` deputies end up without an e-mail (e.g. a changed profile page layout),
+- If more than `MaximumPspMissingEmails` deputies (`MaximumSenatMissingEmails` senators) end up without an e-mail (e.g. a changed profile page layout),
   the run stops before writing. A single missing e-mail is logged as a warning and stored as `null`.
 - Every Senate club page declares its member count; the parsed members must match it, otherwise the run stops.
 - Parsers fail on unexpected data (missing tables, unknown date formats, missing chair of the Senate) instead of

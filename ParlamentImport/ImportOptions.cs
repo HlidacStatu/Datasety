@@ -101,6 +101,9 @@ public sealed record ImportOptions
     /// </summary>
     public required int MaximumPspMissingEmails { get; init; }
 
+    /// <summary>Safety limit like <see cref="MaximumPspMissingEmails"/> for senators (senat.cz profile pages).</summary>
+    public required int MaximumSenatMissingEmails { get; init; }
+
     /// <summary>Directory (relative to the working directory) of the JSON backup written by --recreate-dataset.</summary>
     public required string RecreateBackupDirectory { get; init; }
 
@@ -171,6 +174,7 @@ public sealed record ImportOptions
             MinimumSenatMembers = PositiveInt(nameof(MinimumSenatMembers)),
             MinimumEpMembers = PositiveInt(nameof(MinimumEpMembers)),
             MaximumPspMissingEmails = PositiveInt(nameof(MaximumPspMissingEmails)),
+            MaximumSenatMissingEmails = PositiveInt(nameof(MaximumSenatMissingEmails)),
             RecreateBackupDirectory = Text(nameof(RecreateBackupDirectory)),
         };
 
