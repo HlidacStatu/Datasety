@@ -127,6 +127,9 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
     /// </summary>
     public async Task<IReadOnlyList<ParliamentMember>> LoadStoredAsync(CancellationToken cancellationToken)
     {
+        if (await IsEmptyAsync(cancellationToken))
+            return [];
+
         List<ParliamentMember> stored = [];
         long total = 0;
         for (var page = 1; ; page++)
@@ -141,6 +144,17 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
         }
 
         return EnsureComplete(stored, total);
+    }
+
+    /// <summary>
+    /// Unsorted probe of the record count: a freshly registered dataset has no field mapping yet, so a search sorted by
+    /// id fails there with "Invalid search query".
+    /// </summary>
+    private async Task<bool> IsEmptyAsync(CancellationToken cancellationToken)
+    {
+        var probe = EnsureResponse(await datasets.ApiV2DatasetyDatasetSearchAsync(ParliamentMember.DatasetId, MatchAllQuery, 1,
+            cancellationToken: cancellationToken), "count the dataset records");
+        return probe.Total == 0;
     }
 
     /// <summary>
