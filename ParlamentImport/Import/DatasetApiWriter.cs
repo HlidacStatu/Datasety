@@ -31,8 +31,11 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
     private const string OrderByImportField = "DbCreated";
     private const string MatchAllQuery = "*";
 
-    /// <summary>Unique field the stored records are paged by (the server sorts text fields by their keyword subfield).</summary>
-    private const string SortByIdField = "id";
+    /// <summary>
+    /// Unique field the stored records are paged by: the Elasticsearch document id, which is the record id. Text fields
+    /// such as "id" cannot be sorted on in an index registered through the API (no keyword subfield).
+    /// </summary>
+    private const string SortByIdField = "_id";
 
     /// <summary>Value of the "desc" parameter of api/v2/datasety/{id}/hledat for an ascending sort.</summary>
     private const string SortAscending = "0";
