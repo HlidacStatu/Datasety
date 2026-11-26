@@ -95,9 +95,6 @@ public sealed record ImportOptions
 
     public required int MinimumEpMembers { get; init; }
 
-    /// <summary>Domain of the official deputies' e-mails; a profile address in another domain is ignored.</summary>
-    public required string PspEmailDomain { get; init; }
-
     /// <summary>
     /// Safety limit: more deputies without an e-mail fail the import (protects against a psp.cz layout change
     /// silently wiping all addresses).
@@ -173,7 +170,6 @@ public sealed record ImportOptions
             MinimumPspMembers = PositiveInt(nameof(MinimumPspMembers)),
             MinimumSenatMembers = PositiveInt(nameof(MinimumSenatMembers)),
             MinimumEpMembers = PositiveInt(nameof(MinimumEpMembers)),
-            PspEmailDomain = Text(nameof(PspEmailDomain)),
             MaximumPspMissingEmails = PositiveInt(nameof(MaximumPspMissingEmails)),
             RecreateBackupDirectory = Text(nameof(RecreateBackupDirectory)),
         };

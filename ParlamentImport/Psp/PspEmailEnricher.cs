@@ -54,10 +54,9 @@ internal sealed class PspEmailEnricher(SourceClient sourceClient, ImportOptions 
         try
         {
             var page = await sourceClient.GetBytesAsync(deputy.SourceUrl, null, cancellationToken);
-            var email = PspProfileParser.ParseEmail(UnlReader.SourceEncoding.GetString(page), options.PspEmailDomain);
+            var email = PspProfileParser.ParseEmail(UnlReader.SourceEncoding.GetString(page));
             if (email is null)
-                Logger.Warning("Deputy {MemberId}: no @{Domain} e-mail on the profile page {Url}", deputy.Id, options.PspEmailDomain,
-                    deputy.SourceUrl);
+                Logger.Warning("Deputy {MemberId}: no e-mail on the profile page {Url}", deputy.Id, deputy.SourceUrl);
             return email;
         }
         catch (HttpRequestException e)

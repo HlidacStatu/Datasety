@@ -31,7 +31,6 @@ public sealed class ClubLabelerAndOptionsTests
 
         Assert.Contains("ParlamentImport:PspOpenDataZipUrl", error.Message, StringComparison.Ordinal);
         Assert.Contains("ParlamentImport:MinimumEpMembers", error.Message, StringComparison.Ordinal);
-        Assert.Contains("ParlamentImport:PspEmailDomain", error.Message, StringComparison.Ordinal);
         Assert.Contains("ParlamentImport:MaximumPspMissingEmails", error.Message, StringComparison.Ordinal);
         Assert.Contains("ParlamentImport:RecreateBackupDirectory", error.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("ParlamentImport:EpCountryCode", error.Message, StringComparison.Ordinal);
@@ -47,6 +46,6 @@ public sealed class ClubLabelerAndOptionsTests
 
         Assert.Equal("CZ", options.EpCountryCode);
         Assert.EndsWith("/", options.EpApiBaseUrl, StringComparison.Ordinal);
-        Assert.Equal("psp.cz", options.PspEmailDomain);
+        Assert.Equal(10, options.MaximumPspMissingEmails);
     }
 }

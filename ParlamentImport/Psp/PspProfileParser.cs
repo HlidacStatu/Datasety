@@ -11,17 +11,21 @@ internal static class PspProfileParser
 {
     private const string MailtoPrefix = "mailto:";
 
+    /// <summary>
+    /// The deputy's own mail item (<c>li.mail</c>) of the contact block; assistants listed in the same block
+    /// (<c>ul.assistants</c>) have plain mailto links and are skipped.
+    /// </summary>
     private const string ContactLinksXPath =
-        "//div[contains(concat(' ', normalize-space(@class), ' '), ' block-contact-information ')]//a[starts-with(@href, 'mailto:')]";
+        "//div[contains(concat(' ', normalize-space(@class), ' '), ' block-contact-information ')]"
+        + "//li[contains(concat(' ', normalize-space(@class), ' '), ' mail ')]/a[starts-with(@href, 'mailto:')]";
 
     /// <summary>
-    /// First mailto address of the contact block whose domain is <paramref name="domain"/>, lower-cased;
-    /// null when the page has no such address.
+    /// E-mail the deputy publishes in the contact block, in any domain (owner decision 2026-11-26), lower-cased;
+    /// null when the page has none.
     /// </summary>
-    public static string? ParseEmail(string html, string domain)
+    public static string? ParseEmail(string html)
     {
         ArgumentNullException.ThrowIfNull(html);
-        ArgumentException.ThrowIfNullOrWhiteSpace(domain);
 
         var document = new HtmlDocument();
         document.LoadHtml(html);
@@ -29,11 +33,9 @@ internal static class PspProfileParser
         if (links is null)
             return null;
 
-        var suffix = "@" + domain;
         return links
             .Select(link => AddressOf(link.GetAttributeValue("href", string.Empty)))
-            .FirstOrDefault(address => address.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
-                                       && address.Length > suffix.Length);
+            .FirstOrDefault(address => address.Contains('@', StringComparison.Ordinal));
     }
 
     private static string AddressOf(string href)

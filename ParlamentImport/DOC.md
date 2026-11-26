@@ -21,7 +21,7 @@ longer present in the sources.
 | Chamber | Source | What is read |
 |---|---|---|
 | Chamber of Deputies (`Psp`) | psp.cz open data archive `poslanci.zip` (UNL tables, windows-1250) | current term, deputies, clubs, chair and vice-chairs, candidate list, date of birth, e-mail (column `poslanec.email`) |
-| Chamber of Deputies (`Psp`), e-mail | psp.cz profile page of the deputy (`PspPersonUrlTemplate`, HTML, windows-1250) | the `mailto:` address in the "Kontaktní informace" block, only for deputies whose open data e-mail is empty (all of the current term as of 2026-11) |
+| Chamber of Deputies (`Psp`), e-mail | psp.cz profile page of the deputy (`PspPersonUrlTemplate`, HTML, windows-1250) | the deputy's own `mailto:` address (`li.mail`) in the "Kontaktní informace" block in any domain (assistants' e-mails in the same block are skipped), only for deputies whose open data e-mail is empty (all of the current term as of 2026-11) |
 | Senate (`Senat`) | senat.cz HTML pages (no machine-readable export exists) | senator list with district and political affiliation, chair and vice-chairs, senatorial clubs and their members |
 | European Parliament (`Ep`) | EP Open Data API v2 (`/meps/show-current`, `/meps/{id}`, `/corporate-bodies/{id}`) | current Czech MEPs, date of birth, EP political group, national party |
 
@@ -89,7 +89,6 @@ All keys are required; a missing or invalid value stops the run at startup with 
 | `PersonApiDelayMilliseconds` | pause between two person API calls |
 | `PspRolePrefixes`, `PspOrganizationPrefixes`, `SenatRolePrefixes`, `SenatOrganizationPrefixes`, `EpRolePrefixes`, `EpOrganizationPrefixes` | how a current mandate is recognised in the person's functions, see Matching |
 | `MinimumPspMembers`, `MinimumSenatMembers`, `MinimumEpMembers` | safety limits, see below |
-| `PspEmailDomain` | domain of the official deputies' e-mails (`psp.cz`); a profile address in another domain is ignored |
 | `MaximumPspMissingEmails` | safety limit: more deputies without an e-mail stop the run |
 | `RecreateBackupDirectory` | directory of the backup written by `--recreate-dataset`, relative to the working directory |
 
