@@ -31,6 +31,12 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
     private const string OrderByImportField = "DbCreated";
     private const string MatchAllQuery = "*";
 
+    /// <summary>Unique field the stored records are paged by (the server sorts text fields by their keyword subfield).</summary>
+    private const string SortByIdField = "id";
+
+    /// <summary>Value of the "desc" parameter of api/v2/datasety/{id}/hledat for an ascending sort.</summary>
+    private const string SortAscending = "0";
+
     private const string DatasetName = "Složení Parlamentu ČR a europoslanci za ČR";
 
     private const string DatasetDescription =
@@ -114,20 +120,44 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
         Logger.Information("Dataset {DatasetId} registered", created.DatasetId);
     }
 
-    /// <summary>All records stored in the dataset now (paged search over api/v2/datasety/{id}/hledat).</summary>
+    /// <summary>
+    /// All records stored in the dataset now (paged search over api/v2/datasety/{id}/hledat). Pages are sorted by the
+    /// unique record id: the default sort (DbCreated) has ties within one import run, so pages overlapped and a record
+    /// could come twice while another was skipped.
+    /// </summary>
     public async Task<IReadOnlyList<ParliamentMember>> LoadStoredAsync(CancellationToken cancellationToken)
     {
         List<ParliamentMember> stored = [];
+        long total = 0;
         for (var page = 1; ; page++)
         {
             var result = EnsureResponse(await datasets.ApiV2DatasetyDatasetSearchAsync(ParliamentMember.DatasetId, MatchAllQuery, page,
-                cancellationToken: cancellationToken), "read the dataset records");
+                sort: SortByIdField, desc: SortAscending, cancellationToken: cancellationToken), "read the dataset records");
             var items = result.Results ?? [];
+            total = result.Total;
             stored.AddRange(items.Select(i => JToken.FromObject(i).ToObject<ParliamentMember>(Serializer)!));
             if (items.Count < SearchPageSize || stored.Count >= result.Total)
                 break;
         }
 
+        return EnsureComplete(stored, total);
+    }
+
+    /// <summary>
+    /// Fails when the paged read returned a record twice or fewer records than the dataset reports, so an incomplete
+    /// read never becomes a backup or the base of deletions.
+    /// </summary>
+    public static IReadOnlyList<ParliamentMember> EnsureComplete(IReadOnlyList<ParliamentMember> stored, long total)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+
+        var duplicates = stored.GroupBy(s => s.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        if (duplicates.Count > 0)
+            throw new InvalidDataException(
+                $"Dataset {ParliamentMember.DatasetId}: records read more than once ({string.Join(", ", duplicates)}); run again.");
+        if (stored.Count != total)
+            throw new InvalidDataException(
+                $"Dataset {ParliamentMember.DatasetId}: {stored.Count} records read, the dataset reports {total}; run again.");
         return stored;
     }
 

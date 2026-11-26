@@ -61,3 +61,40 @@ public sealed class DatasetBackupTests : IDisposable
         Assert.Equal(Path.GetFullPath(nested), Path.GetDirectoryName(path));
     }
 }
+
+public sealed class StoredRecordsCheckTests
+{
+    private static ParliamentMember Member(string id) => new()
+    {
+        Id = id,
+        Chamber = ParliamentChamber.Psp,
+        FirstName = "Jan",
+        LastName = "Novák",
+        FullName = "Jan Novák",
+        SourceUrl = "https://psp.test/detail?id=1",
+        ImportedUtc = new DateTime(2026, 11, 26, 0, 0, 0, DateTimeKind.Utc),
+    };
+
+    [Fact]
+    public void EnsureComplete_AllUnique_ReturnsRecords()
+    {
+        ParliamentMember[] stored = [Member("psp-1"), Member("psp-2")];
+
+        Assert.Same(stored, DatasetApiWriter.EnsureComplete(stored, 2));
+    }
+
+    [Fact]
+    public void EnsureComplete_DuplicateId_Throws()
+    {
+        var error = Assert.Throws<InvalidDataException>(() =>
+            DatasetApiWriter.EnsureComplete([Member("psp-1"), Member("psp-1")], 2));
+
+        Assert.Contains("psp-1", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EnsureComplete_FewerThanTotal_Throws()
+    {
+        Assert.Throws<InvalidDataException>(() => DatasetApiWriter.EnsureComplete([Member("psp-1")], 2));
+    }
+}
