@@ -111,7 +111,10 @@ internal sealed class DatasetApiWriter(IDatasetyApiAsync datasets, ICoreApiAsync
         if (recreate)
         {
             var deleted = await datasets.ApiV2DatasetyDeleteAsync(ParliamentMember.DatasetId, cancellationToken: cancellationToken);
-            Logger.Information("Dataset {DatasetId} deleted before re-creation: {Deleted}", ParliamentMember.DatasetId, deleted);
+            if (deleted is not true)
+                throw new InvalidOperationException(
+                    $"Dataset {ParliamentMember.DatasetId} could not be deleted (API answered {deleted}); nothing was re-registered.");
+            Logger.Information("Dataset {DatasetId} deleted before re-creation", ParliamentMember.DatasetId);
         }
         else if (await ExistsAsync(cancellationToken))
         {
